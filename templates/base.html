@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PolyStudy{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="bg-gradient"></div>
+    <div class="bg-grid"></div>
+
+    {% macro lang_switcher() %}
+    <div class="lang-switch">
+        <a href="{{ url_for('set_language', lang='kk') }}" class="lang-btn {% if lang == 'kk' %}active{% endif %}">KZ</a>
+        <a href="{{ url_for('set_language', lang='ru') }}" class="lang-btn {% if lang == 'ru' %}active{% endif %}">RU</a>
+    </div>
+    {% endmacro %}
+
+    {% if current_user %}
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <span class="logo-icon">PS</span>
+                <span class="logo-text">PolyStudy</span>
+            </div>
+            <nav class="sidebar-nav">
+                {% block sidebar_nav %}{% endblock %}
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-mini">
+                    <div class="avatar">{{ current_user.full_name[0] }}</div>
+                    <div>
+                        <div class="user-name">{{ current_user.full_name }}</div>
+                        <div class="user-role">{{ role_label(current_user.role) }}</div>
+                    </div>
+                </div>
+                {{ lang_switcher() }}
+                <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">{{ t('logout') }}</a>
+            </div>
+        </aside>
+        <div class="main-wrapper">
+            <header class="topbar glass">
+                <button class="menu-toggle" id="menuToggle" aria-label="{{ t('menu') }}">☰</button>
+                <div class="topbar-title">{% block page_title %}{{ t('dashboard') }}{% endblock %}</div>
+                <div class="topbar-actions">
+                    {{ lang_switcher() }}
+                    <div class="notifications-dropdown">
+                        <button class="notif-btn" id="notifBtn" type="button">
+                            🔔
+                            {% if unread_notifications %}<span class="badge">{{ unread_notifications }}</span>{% endif %}
+                        </button>
+                        <div class="notif-panel glass" id="notifPanel">
+                            <div class="notif-header">
+                                <span>{{ t('notifications') }}</span>
+                                {% if unread_notifications %}
+                                <form action="{{ url_for('mark_all_notifications_read') }}" method="post">
+                                    <button type="submit" class="link-btn">{{ t('mark_all_read') }}</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                            {% for n in notifications %}
+                            <div class="notif-item {% if not n.is_read %}unread{% endif %}">
+                                <p>{{ n.message }}</p>
+                                <small>{{ n.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                            </div>
+                            {% else %}
+                            <p class="muted p-3">{{ t('no_notifications') }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main class="main-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                    <div class="flash flash-{{ category }} animate-in">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+    <nav class="public-nav glass">
+        <a href="{{ url_for('index') }}" class="brand"><span class="logo-text">PolyStudy</span></a>
+        <div class="nav-links">
+            {{ lang_switcher() }}
+            <a href="{{ url_for('login') }}">{{ t('login') }}</a>
+            <a href="{{ url_for('register_student') }}" class="btn btn-primary btn-sm">{{ t('student') }}</a>
+            <a href="{{ url_for('register_teacher') }}" class="btn btn-outline btn-sm">{{ t('teacher') }}</a>
+        </div>
+    </nav>
+    <main class="public-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }} animate-in">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block public_content %}{% endblock %}
+    </main>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

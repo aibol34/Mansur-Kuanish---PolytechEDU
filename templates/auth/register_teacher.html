@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('auth_register_teacher') }}{% endblock %}
+{% block public_content %}
+<div class="auth-page">
+    <div class="auth-card glass animate-in">
+        <h1>{{ t('auth_register_teacher') }}</h1>
+        <form method="post" class="form">
+            <label>{{ t('full_name') }}</label>
+            <input type="text" name="full_name" required>
+            <label>{{ t('email') }}</label>
+            <input type="email" name="email" required>
+            <label>{{ t('password') }}</label>
+            <input type="password" name="password" required minlength="6">
+            <button type="submit" class="btn btn-primary btn-block">{{ t('auth_register') }}</button>
+        </form>
+        <p class="auth-footer"><a href="{{ url_for('login') }}">{{ t('auth_have_account') }}</a></p>
+        <p class="muted small">{{ t('auth_teacher_note') }}</p>
+    </div>
+</div>
+{% endblock %}

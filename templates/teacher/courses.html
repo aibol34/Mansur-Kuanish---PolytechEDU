@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('teacher_my_courses') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link active">{{ t('teacher_my_courses') }}</a>
+<a href="{{ url_for('teacher_create_course') }}" class="nav-link">{{ t('teacher_create_course') }}</a>
+<a href="{{ url_for('teacher_quiz_generator') }}" class="nav-link">{{ t('teacher_ai_quizzes') }}</a>
+<a href="{{ url_for('teacher_students_results') }}" class="nav-link">{{ t('teacher_results') }}</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-heading">{{ t('teacher_my_courses') }}</h2>
+        <p class="page-sub muted">{{ t('teacher_courses_sub') }}</p>
+    </div>
+    <a href="{{ url_for('teacher_create_course') }}" class="btn btn-primary">{{ t('teacher_new_course') }}</a>
+</div>
+
+{% if courses %}
+<div class="course-manage-grid">
+    {% for course in courses %}
+    <article class="course-manage-card glass hover-lift">
+        <div class="course-manage-cover">
+            {% if course.cover_image %}
+            <img src="{{ course.cover_image|cover_url }}" alt="{{ course.title }}">
+            {% else %}
+            <div class="course-placeholder"><span>PS</span></div>
+            {% endif %}
+            <span class="tag course-manage-tag">{{ course.category }}</span>
+        </div>
+        <div class="course-manage-body">
+            <h3>{{ course.title }}</h3>
+            {% if course.description %}
+            <p class="course-manage-desc muted">{{ course.description[:120] }}{% if course.description|length > 120 %}…{% endif %}</p>
+            {% endif %}
+            <div class="course-manage-meta">
+                <span>📚 {{ t('lessons_count', count=course.lessons|length) }}</span>
+                <span>📝 {{ t('quizzes_count', count=course.quizzes|length) }}</span>
+            </div>
+            <div class="course-manage-actions">
+                <a href="{{ url_for('teacher_edit_course', course_id=course.id) }}" class="btn btn-sm btn-outline">{{ t('edit') }}</a>
+                <a href="{{ url_for('teacher_lessons', course_id=course.id) }}" class="btn btn-sm btn-primary">{{ t('lessons') }}</a>
+                <form action="{{ url_for('teacher_delete_course', course_id=course.id) }}" method="post" class="inline-form"
+                      onsubmit="return confirm('{{ t('confirm_delete_course_full', title=course.title)|e }}')">
+                    <button type="submit" class="btn btn-sm btn-danger">{{ t('delete') }}</button>
+                </form>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state glass animate-in">
+    <div class="empty-state-icon">📘</div>
+    <h3>{{ t('teacher_no_courses') }}</h3>
+    <p class="muted">{{ t('teacher_no_courses_text') }}</p>
+    <a href="{{ url_for('teacher_create_course') }}" class="btn btn-primary">{{ t('teacher_create_course') }}</a>
+</div>
+{% endif %}
+{% endblock %}

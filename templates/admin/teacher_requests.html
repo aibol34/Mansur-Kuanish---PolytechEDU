@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('admin_teacher_requests') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('admin_users') }}" class="nav-link">{{ t('users') }}</a>
+<a href="{{ url_for('admin_teacher_requests') }}" class="nav-link active">{{ t('admin_teacher_requests') }}</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link">{{ t('courses') }}</a>
+<a href="{{ url_for('admin_statistics') }}" class="nav-link">{{ t('statistics') }}</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ t('admin_teacher_requests') }}</h2>
+    {% if pending_count %}<span class="status-badge status-pending">{{ t('admin_pending_count', count=pending_count) }}</span>{% endif %}
+</div>
+<div class="table-wrap glass">
+    <table>
+        <thead>
+            <tr>
+                <th>{{ t('full_name') }}</th>
+                <th>{{ t('email') }}</th>
+                <th>{{ t('reg_date') }}</th>
+                <th>{{ t('status') }}</th>
+                <th>{{ t('actions') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for teacher in teachers %}
+        <tr>
+            <td>{{ teacher.full_name }}</td>
+            <td>{{ teacher.email }}</td>
+            <td>{{ teacher.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>
+                {% if teacher.status == 'pending' %}
+                <span class="status-badge status-pending">{{ t('pending') }}</span>
+                {% elif teacher.status == 'active' and teacher.is_approved %}
+                <span class="status-badge status-complete">{{ t('active') }}</span>
+                {% elif teacher.status == 'rejected' %}
+                <span class="status-badge status-rejected">{{ t('rejected') }}</span>
+                {% else %}
+                <span class="status-badge">{{ teacher.status }}</span>
+                {% endif %}
+            </td>
+            <td class="actions-cell">
+                {% if teacher.status == 'pending' %}
+                <form action="{{ url_for('admin_teacher_approve', user_id=teacher.id) }}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-sm btn-primary btn-animated">{{ t('approve') }}</button>
+                </form>
+                <form action="{{ url_for('admin_teacher_reject', user_id=teacher.id) }}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-sm btn-danger">{{ t('reject') }}</button>
+                </form>
+                {% elif teacher.status == 'rejected' %}
+                <form action="{{ url_for('admin_teacher_approve', user_id=teacher.id) }}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-sm btn-outline">{{ t('approve') }}</button>
+                </form>
+                {% else %}
+                <span class="muted">—</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">{{ t('admin_no_requests') }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

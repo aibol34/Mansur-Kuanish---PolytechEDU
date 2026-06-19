@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('result_test_title') }}{% endblock %}
+{% block content %}
+<div class="result-card glass animate-in {% if result.passed %}passed{% else %}failed{% endif %}">
+    <h1>{% if result.passed %}{{ t('quiz_passed_title') }}{% else %}{{ t('quiz_failed_title') }}{% endif %}</h1>
+    <p class="result-score">{{ result.score }} / {{ result.total }} ({{ result.percentage }}%)</p>
+    <p>{{ t('quiz_label') }} {{ quiz.title }}</p>
+    <a href="{{ url_for('student_course_view', course_id=quiz.course_id) }}" class="btn btn-primary">{{ t('quiz_to_course') }}</a>
+</div>
+{% if certificate %}
+<div class="result-card glass animate-in passed" style="margin-top:1rem">
+    <h2>{{ t('cert_received') }}</h2>
+    <p>{{ t('cert_number') }} {{ certificate.certificate_code }}</p>
+    <a href="{{ url_for('download_certificate', cert_id=certificate.id) }}" class="btn btn-primary">{{ t('download_pdf') }}</a>
+    <a href="{{ url_for('student_certificates') }}" class="btn btn-outline">{{ t('cert_all') }}</a>
+</div>
+{% elif result.passed and (missing_lessons_count or missing_quizzes_count) %}
+<div class="form-card glass" style="margin-top:1rem">
+    <p class="muted">{{ t('cert_still_need') }}</p>
+    <ul>
+        {% if missing_lessons_count %}<li>{{ t('cert_still_need_lessons', count=missing_lessons_count) }}</li>{% endif %}
+        {% if missing_quizzes_count %}<li>{{ t('cert_still_need_quizzes', count=missing_quizzes_count) }}</li>{% endif %}
+    </ul>
+    <a href="{{ url_for('student_course_view', course_id=course.id) }}" class="btn btn-primary">{{ t('quiz_to_course') }}</a>
+</div>
+{% endif %}
+<h3>{{ t('quiz_history') }}</h3>
+<div class="table-wrap glass">
+    <table>
+        <thead><tr><th>{{ t('table_quiz') }}</th><th>{{ t('table_percent') }}</th><th>{{ t('status') }}</th><th>{{ t('date') }}</th></tr></thead>
+        <tbody>
+        {% for r in history %}
+        <tr>
+            <td>{{ r.quiz.title if r.quiz else '—' }}</td>
+            <td>{{ r.percentage }}%</td>
+            <td>{% if r.passed %}{{ t('passed') }}{% else %}{{ t('failed') }}{% endif %}</td>
+            <td>{{ r.created_at.strftime('%d.%m.%Y') }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

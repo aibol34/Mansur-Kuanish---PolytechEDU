@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block page_title %}{{ course.title }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('student_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('student_courses') }}" class="nav-link active">{{ t('courses') }}</a>
+<a href="{{ url_for('student_certificates') }}" class="nav-link">{{ t('certificates') }}</a>
+{% endblock %}
+{% block content %}
+<div class="course-hero glass">
+    {% if course.cover_image %}<img class="course-hero-img" src="{{ course.cover_image|cover_url }}" alt="">{% endif %}
+    <div class="course-hero-body">
+        <span class="tag">{{ course.category }}</span>
+        <h1>{{ course.title }}</h1>
+        <p>{{ course.description }}</p>
+        <p class="muted">{{ t('course_teacher') }} {{ teacher.full_name }}</p>
+        <div class="progress-section" id="courseProgress" data-course-id="{{ course.id }}">
+            <div class="progress-header">
+                <span>{{ t('course_lessons_progress', completed=completed_count, total=total_count) }}</span>
+                <span class="progress-percent">{{ progress_pct }}%</span>
+            </div>
+            <div class="progress-bar progress-bar-lg">
+                <div class="progress-fill" style="width:{{ progress_pct }}%"></div>
+            </div>
+        </div>
+        {% if is_complete %}
+        <span class="status-badge status-complete animate-in">{{ t('course_complete') }}</span>
+        {% else %}
+        <span class="status-badge status-progress">{{ t('course_in_progress') }}</span>
+        {% endif %}
+    </div>
+</div>
+<h3 class="section-title">{{ t('course_lessons_list') }}</h3>
+<div class="lesson-cards-grid">
+    {% for lesson in lessons %}
+    <div class="lesson-card-student glass hover-lift {% if lesson.id in completed_lessons %}lesson-done{% endif %}">
+        <div class="lesson-card-top">
+            <span class="lesson-number">{{ loop.index }}</span>
+            <div class="lesson-card-info">
+                <h4>{{ lesson.title }}</h4>
+                {% if lesson.description %}<p class="muted">{{ lesson.description }}</p>{% endif %}
+            </div>
+        </div>
+        <div class="lesson-card-actions">
+            <form action="{{ url_for('student_lesson_complete', lesson_id=lesson.id) }}" method="post" class="complete-form">
+                <input type="hidden" name="next" value="{{ url_for('student_course_view', course_id=course.id) }}">
+                <label class="complete-check {% if lesson.id in completed_lessons %}checked{% endif %}">
+                    <input type="checkbox" {% if lesson.id in completed_lessons %}checked disabled{% endif %} onchange="if(this.checked && !this.disabled) this.closest('form').submit()">
+                    <span class="checkmark"></span>
+                    <span>{{ t('lesson_completed') }}</span>
+                </label>
+            </form>
+            <a href="{{ url_for('student_lesson_view', lesson_id=lesson.id) }}" class="btn btn-sm btn-primary btn-animated">{{ t('lesson_open') }}</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if quizzes %}
+<h3 class="section-title">{{ t('course_quizzes_list') }}</h3>
+<div class="lesson-cards-grid">
+    {% for quiz in quizzes %}
+    {% set result = quiz_results.get(quiz.id) %}
+    <div class="lesson-card-student glass hover-lift">
+        <div class="lesson-card-top">
+            <span class="lesson-number">📝</span>
+            <div class="lesson-card-info">
+                <h4>{{ quiz.title }}</h4>
+                <p class="muted">{{ t('quiz_passing', score=quiz.passing_score) }} · {{ t('quiz_questions', count=quiz.question_count) }}</p>
+                {% if result %}
+                <span class="status-badge {% if result.passed %}status-complete{% else %}status-rejected{% endif %}">
+                    {% if result.passed %}{{ t('quiz_passed_pct', percent=result.percentage) }}{% else %}{{ t('quiz_failed_pct', percent=result.percentage) }}{% endif %}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="lesson-card-actions">
+            <a href="{{ url_for('student_quiz', quiz_id=quiz.id) }}" class="btn btn-sm btn-primary btn-animated">{{ t('quiz_take') }}</a>
+            {% if result %}
+            <a href="{{ url_for('student_result', result_id=result.id) }}" class="btn btn-sm btn-outline">{{ t('quiz_result') }}</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if certificate %}
+<div class="form-card glass" style="margin-top:1.5rem">
+    <h3>{{ t('certificate') }}</h3>
+    <p>{{ t('cert_received_course') }}</p>
+    <a href="{{ url_for('download_certificate', cert_id=certificate.id) }}" class="btn btn-primary">{{ t('download_pdf') }}</a>
+    <a href="{{ url_for('student_certificates') }}" class="btn btn-outline">{{ t('cert_all') }}</a>
+</div>
+{% elif not cert_eligible and (missing_lessons_count or missing_quizzes_count) %}
+<div class="form-card glass" style="margin-top:1.5rem">
+    <h3>{{ t('certificate') }}</h3>
+    <p class="muted">{{ t('cert_requirements') }}</p>
+    <ul>
+        {% if missing_lessons_count %}<li>{{ t('cert_need_lessons', count=missing_lessons_count) }}</li>{% endif %}
+        {% if missing_quizzes_count %}<li>{{ t('cert_need_quizzes', count=missing_quizzes_count) }}</li>{% endif %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

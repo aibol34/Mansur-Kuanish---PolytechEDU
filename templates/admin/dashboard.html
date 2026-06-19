@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin') }} — {{ t('dashboard') }}{% endblock %}
+{% block page_title %}{{ t('admin_panel') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link active">{{ t('dashboard') }}</a>
+<a href="{{ url_for('admin_users') }}" class="nav-link">{{ t('users') }}</a>
+<a href="{{ url_for('admin_teacher_requests') }}" class="nav-link">{{ t('admin_teacher_requests') }}</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link">{{ t('courses') }}</a>
+<a href="{{ url_for('admin_statistics') }}" class="nav-link">{{ t('statistics') }}</a>
+{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card glass neon-cyan"><span>{{ stats.users }}</span><small>{{ t('stats_total_users') }}</small></div>
+    <div class="stat-card glass neon-blue"><span>{{ stats.students }}</span><small>{{ t('stats_students') }}</small></div>
+    <div class="stat-card glass neon-purple"><span>{{ stats.teachers }}</span><small>{{ t('stats_teachers') }}</small></div>
+    {% if stats.pending_teachers %}
+    <a href="{{ url_for('admin_teacher_requests') }}" class="stat-card glass hover-lift">
+        <span>{{ stats.pending_teachers }}</span><small>{{ t('stats_pending_teachers') }}</small>
+    </a>
+    {% endif %}
+    <div class="stat-card glass"><span>{{ stats.courses }}</span><small>{{ t('stats_courses') }}</small></div>
+    <div class="stat-card glass"><span>{{ stats.quizzes }}</span><small>{{ t('stats_quizzes') }}</small></div>
+    <div class="stat-card glass"><span>{{ stats.certificates }}</span><small>{{ t('stats_certificates') }}</small></div>
+</div>
+<h2 class="section-title">{{ t('admin_recent_users') }}</h2>
+<div class="table-wrap glass">
+    <table>
+        <thead><tr><th>{{ t('full_name') }}</th><th>{{ t('email') }}</th><th>{{ t('role') }}</th><th>{{ t('date') }}</th></tr></thead>
+        <tbody>
+        {% for u in recent_users %}
+        <tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td><span class="tag">{{ role_label(u.role) }}</span></td><td>{{ u.created_at.strftime('%d.%m.%Y') }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

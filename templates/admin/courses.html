@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ t('courses') }} — {{ t('admin') }}{% endblock %}
+{% block page_title %}{{ t('admin_all_courses') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('admin_users') }}" class="nav-link">{{ t('users') }}</a>
+<a href="{{ url_for('admin_teacher_requests') }}" class="nav-link">{{ t('admin_teacher_requests') }}</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link active">{{ t('courses') }}</a>
+<a href="{{ url_for('admin_statistics') }}" class="nav-link">{{ t('statistics') }}</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-heading">{{ t('admin_courses_heading') }}</h2>
+        <p class="page-sub muted">{{ t('admin_courses_sub', count=courses|length) }}</p>
+    </div>
+</div>
+
+{% if courses %}
+<div class="course-manage-grid">
+    {% for course in courses %}
+    <article class="course-manage-card glass hover-lift">
+        <div class="course-manage-cover">
+            {% if course.cover_image %}
+            <img src="{{ course.cover_image|cover_url }}" alt="{{ course.title }}">
+            {% else %}
+            <div class="course-placeholder"><span>PS</span></div>
+            {% endif %}
+            <span class="tag course-manage-tag">{{ course.category }}</span>
+        </div>
+        <div class="course-manage-body">
+            <h3>{{ course.title }}</h3>
+            {% if course.description %}
+            <p class="course-manage-desc muted">{{ course.description[:100] }}{% if course.description|length > 100 %}…{% endif %}</p>
+            {% endif %}
+            <div class="course-manage-meta">
+                <span>👤 {{ course.teacher.full_name if course.teacher else '—' }}</span>
+                <span>📚 {{ t('lessons_count', count=course.lessons|length) }}</span>
+                <span>📝 {{ t('quizzes_count', count=course.quizzes|length) }}</span>
+            </div>
+            <div class="course-manage-actions">
+                <form action="{{ url_for('admin_delete_course', course_id=course.id) }}" method="post" class="inline-form course-delete-form"
+                      onsubmit="return confirm('{{ t('confirm_delete_course_full', title=course.title)|e }}')">
+                    <button type="submit" class="btn btn-sm btn-danger btn-danger-outline">🗑 {{ t('admin_delete_course') }}</button>
+                </form>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state glass animate-in">
+    <div class="empty-state-icon">📂</div>
+    <h3>{{ t('admin_no_courses') }}</h3>
+    <p class="muted">{{ t('admin_no_courses_text') }}</p>
+</div>
+{% endif %}
+{% endblock %}

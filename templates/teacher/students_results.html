@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('teacher_results') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link">{{ t('teacher_my_courses') }}</a>
+<a href="{{ url_for('teacher_quiz_generator') }}" class="nav-link">{{ t('teacher_ai_quizzes') }}</a>
+<a href="{{ url_for('teacher_students_results') }}" class="nav-link active">{{ t('teacher_results') }}</a>
+{% endblock %}
+{% block content %}
+<form class="search-bar glass" method="get">
+    <select name="course_id" class="search-select" onchange="this.form.submit()" style="flex:1">
+        <option value="">{{ t('teacher_select_course') }}</option>
+        {% for c in courses %}<option value="{{ c.id }}" {% if selected_course and selected_course.id==c.id %}selected{% endif %}>{{ c.title }}</option>{% endfor %}
+    </select>
+</form>
+{% if selected_course %}
+<div class="stats-grid">
+    <div class="stat-card glass"><span>{{ stats.results }}</span><small>{{ t('stats_attempts') }}</small></div>
+    <div class="stat-card glass neon-purple"><span>{{ stats.certificates }}</span><small>{{ t('stats_completed') }}</small></div>
+</div>
+<div class="table-wrap glass">
+    <table>
+        <thead><tr><th>{{ t('student') }}</th><th>{{ t('table_quiz') }}</th><th>{{ t('table_score') }}</th><th>{{ t('table_percent') }}</th><th>{{ t('status') }}</th><th>{{ t('date') }}</th></tr></thead>
+        <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.student.full_name }}</td>
+            <td>{{ r.quiz.title }}</td>
+            <td>{{ r.score }}/{{ r.total }}</td>
+            <td>{{ r.percentage }}%</td>
+            <td>{% if r.passed %}<span class="badge-success">{{ t('passed') }}</span>{% else %}<span class="badge-danger">{{ t('failed') }}</span>{% endif %}</td>
+            <td>{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">{{ t('teacher_no_results') }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

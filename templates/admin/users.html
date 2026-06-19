@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ t('users') }}{% endblock %}
+{% block page_title %}{{ t('admin_users_title') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('admin_users') }}" class="nav-link active">{{ t('users') }}</a>
+<a href="{{ url_for('admin_teacher_requests') }}" class="nav-link">{{ t('admin_teacher_requests') }}</a>
+<a href="{{ url_for('admin_courses') }}" class="nav-link">{{ t('courses') }}</a>
+<a href="{{ url_for('admin_statistics') }}" class="nav-link">{{ t('statistics') }}</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-heading">{{ t('users') }}</h2>
+        <p class="page-sub muted">{{ t('admin_users_sub') }}</p>
+    </div>
+</div>
+
+<div class="role-tabs glass">
+    <a href="{{ url_for('admin_users') }}" class="role-tab {% if not role_filter %}active{% endif %}">{{ t('all') }}</a>
+    <a href="{{ url_for('admin_users', role='student') }}" class="role-tab {% if role_filter=='student' %}active{% endif %}">{{ t('students') }}</a>
+    <a href="{{ url_for('admin_users', role='teacher') }}" class="role-tab {% if role_filter=='teacher' %}active{% endif %}">{{ t('teachers') }}</a>
+</div>
+
+<div class="users-list">
+    {% for u in users if u.role != 'admin' %}
+    <article class="user-admin-card glass">
+        <div class="user-admin-main">
+            <div class="user-admin-avatar">{{ u.full_name[0] }}</div>
+            <div class="user-admin-info">
+                <strong class="user-admin-name">{{ u.full_name }}</strong>
+                <span class="user-admin-email">{{ u.email }}</span>
+                {% if u.group_name %}<span class="user-admin-group muted small">{{ t('group_label') }} {{ u.group_name }}</span>{% endif %}
+            </div>
+            <div class="user-admin-meta">
+                <span class="tag tag-role tag-{{ u.role }}">{{ role_label(u.role) }}</span>
+                {% if u.is_blocked %}
+                <span class="status-pill status-blocked">{{ t('blocked') }}</span>
+                {% else %}
+                <span class="status-pill status-active">{{ t('active') }}</span>
+                {% endif %}
+            </div>
+            <div class="user-admin-actions">
+                <form action="{{ url_for('admin_block_user', user_id=u.id) }}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-sm btn-ghost">
+                        {% if u.is_blocked %}{{ t('unblock') }}{% else %}{{ t('block') }}{% endif %}
+                    </button>
+                </form>
+                <form action="{{ url_for('admin_delete_user', user_id=u.id) }}" method="post" class="inline-form"
+                      onsubmit="return confirm('{{ t('confirm_delete_user', name=u.full_name)|e }}')">
+                    <button type="submit" class="btn btn-sm btn-danger">{{ t('delete') }}</button>
+                </form>
+            </div>
+        </div>
+        <details class="user-edit-details">
+            <summary>{{ t('admin_edit_user') }}</summary>
+            <form action="{{ url_for('admin_edit_user', user_id=u.id) }}" method="post" class="user-edit-form">
+                <div class="user-edit-grid">
+                    <div class="field">
+                        <label>{{ t('full_name') }}</label>
+                        <input type="text" name="full_name" value="{{ u.full_name }}" required>
+                    </div>
+                    <div class="field">
+                        <label>{{ t('email') }}</label>
+                        <input type="email" name="email" value="{{ u.email }}" required>
+                    </div>
+                    <div class="field">
+                        <label>{{ t('new_password') }}</label>
+                        <input type="password" name="password" placeholder="{{ t('password_keep_empty') }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">{{ t('save_changes') }}</button>
+            </form>
+        </details>
+    </article>
+    {% else %}
+    <div class="empty-state glass">
+        <div class="empty-state-icon">👥</div>
+        <h3>{{ t('admin_no_users') }}</h3>
+        <p class="muted">{{ t('admin_no_users_text') }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

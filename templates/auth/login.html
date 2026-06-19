@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ t('auth_login_title') }} — PolyStudy{% endblock %}
+{% block public_content %}
+<div class="auth-page">
+    <div class="auth-card glass animate-in">
+        <h1>{{ t('auth_login_title') }}</h1>
+        <form method="post" class="form">
+            <label>{{ t('email') }}</label>
+            <input type="email" name="email" required placeholder="email@example.com">
+            <label>{{ t('password') }}</label>
+            <input type="password" name="password" required placeholder="••••••••">
+            <button type="submit" class="btn btn-primary btn-block">{{ t('login') }}</button>
+        </form>
+        <p class="auth-footer">{{ t('auth_no_account') }} <a href="{{ url_for('register_student') }}">{{ t('student') }}</a> · <a href="{{ url_for('register_teacher') }}">{{ t('teacher') }}</a></p>
+        <p class="muted small">{{ t('auth_admin_hint') }}</p>
+        <p class="muted small">{{ t('auth_teacher_hint') }}</p>
+    </div>
+</div>
+{% endblock %}

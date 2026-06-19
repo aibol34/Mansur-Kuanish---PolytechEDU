@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('teacher_quiz_editor') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link">{{ t('teacher_my_courses') }}</a>
+<a href="{{ url_for('teacher_quiz_generator') }}" class="nav-link">{{ t('teacher_ai_quizzes') }}</a>
+{% endblock %}
+{% block content %}
+<div class="form-card glass">
+    <form method="post" class="form">
+        <input type="hidden" name="action" value="update_quiz">
+        <label>{{ t('form_quiz_title') }}</label>
+        <input type="text" name="title" value="{{ quiz.title }}">
+        <label>{{ t('form_passing_score') }}</label>
+        <input type="number" name="passing_score" value="{{ quiz.passing_score }}" min="1" max="100">
+        <button class="btn btn-primary">{{ t('teacher_save_settings') }}</button>
+    </form>
+</div>
+<h3>{{ t('questions') }}</h3>
+{% for q in questions %}
+<div class="question-card glass">
+    <form method="post" class="form">
+        <input type="hidden" name="action" value="update_question">
+        <input type="hidden" name="question_id" value="{{ q.id }}">
+        <textarea name="question_text" rows="2">{{ q.question_text }}</textarea>
+        <div class="options-grid">
+            <input name="option_a" value="{{ q.option_a }}" placeholder="A">
+            <input name="option_b" value="{{ q.option_b }}" placeholder="B">
+            <input name="option_c" value="{{ q.option_c }}" placeholder="C">
+            <input name="option_d" value="{{ q.option_d }}" placeholder="D">
+        </div>
+        <label>{{ t('form_correct') }}</label>
+        <select name="correct_answer">
+            <option value="A" {% if q.correct_answer=='A' %}selected{% endif %}>A</option>
+            <option value="B" {% if q.correct_answer=='B' %}selected{% endif %}>B</option>
+            <option value="C" {% if q.correct_answer=='C' %}selected{% endif %}>C</option>
+            <option value="D" {% if q.correct_answer=='D' %}selected{% endif %}>D</option>
+        </select>
+        <div class="btn-row">
+            <button class="btn btn-sm btn-primary">{{ t('update') }}</button>
+        </div>
+    </form>
+    <form method="post" onsubmit="return confirm('{{ t('confirm_delete_question')|e }}')">
+        <input type="hidden" name="action" value="delete_question">
+        <input type="hidden" name="question_id" value="{{ q.id }}">
+        <button class="btn btn-sm btn-danger">{{ t('delete_question') }}</button>
+    </form>
+</div>
+{% endfor %}
+<div class="form-card glass">
+    <h4>{{ t('form_add_question') }}</h4>
+    <form method="post" class="form">
+        <input type="hidden" name="action" value="add_question">
+        <textarea name="question_text" rows="2" required></textarea>
+        <div class="options-grid">
+            <input name="option_a" required placeholder="{{ t('form_option_a') }}">
+            <input name="option_b" required placeholder="{{ t('form_option_b') }}">
+            <input name="option_c" required placeholder="{{ t('form_option_c') }}">
+            <input name="option_d" required placeholder="{{ t('form_option_d') }}">
+        </div>
+        <select name="correct_answer"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+        <button class="btn btn-primary">{{ t('add') }}</button>
+    </form>
+</div>
+{% endblock %}

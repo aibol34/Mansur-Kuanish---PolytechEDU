@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('teacher_quiz_generator') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link">{{ t('teacher_my_courses') }}</a>
+<a href="{{ url_for('teacher_quiz_generator') }}" class="nav-link active">{{ t('teacher_ai_quizzes') }}</a>
+<a href="{{ url_for('teacher_students_results') }}" class="nav-link">{{ t('teacher_results') }}</a>
+{% endblock %}
+{% block content %}
+<div class="form-card glass">
+    <h3>{{ t('teacher_ai_generate') }}</h3>
+    <form method="post" class="form">
+        <input type="hidden" name="action" value="generate">
+        <label>{{ t('form_course') }}</label>
+        <select name="course_id" required>
+            {% for c in courses %}<option value="{{ c.id }}" {% if ai_course_id==c.id %}selected{% endif %}>{{ c.title }}</option>{% endfor %}
+        </select>
+        <label>{{ t('form_quiz_title') }}</label>
+        <input type="text" name="quiz_title" value="{{ ai_quiz_title or t('form_ai_quiz_default') }}">
+        <label>{{ t('form_question_count') }}</label>
+        <input type="number" name="num_questions" value="5" min="1" max="20">
+        <label>{{ t('form_passing_score') }}</label>
+        <input type="number" name="passing_score" value="{{ ai_passing_score }}">
+        <button type="submit" class="btn btn-primary neon-btn">{{ t('teacher_generate_btn') }}</button>
+    </form>
+</div>
+{% if generated %}
+<div class="form-card glass animate-in">
+    <h3>{{ t('teacher_review_questions') }}</h3>
+    <form method="post" class="form">
+        <input type="hidden" name="action" value="save">
+        <input type="hidden" name="course_id" value="{{ ai_course_id }}">
+        <label>{{ t('form_quiz_title') }}</label>
+        <input type="text" name="quiz_title" value="{{ ai_quiz_title }}">
+        <label>{{ t('form_passing_score') }}</label>
+        <input type="number" name="passing_score" value="{{ ai_passing_score }}">
+        {% for q in generated %}
+        <div class="question-card glass">
+            <input type="hidden" name="q_index" value="{{ loop.index0 }}">
+            <textarea name="question_{{ loop.index0 }}" rows="2">{{ q.question }}</textarea>
+            <div class="options-grid">
+                <input name="option_a_{{ loop.index0 }}" value="{{ q.option_a }}">
+                <input name="option_b_{{ loop.index0 }}" value="{{ q.option_b }}">
+                <input name="option_c_{{ loop.index0 }}" value="{{ q.option_c }}">
+                <input name="option_d_{{ loop.index0 }}" value="{{ q.option_d }}">
+            </div>
+            <select name="correct_{{ loop.index0 }}">
+                <option value="A" {% if q.correct_answer=='A' %}selected{% endif %}>A</option>
+                <option value="B" {% if q.correct_answer=='B' %}selected{% endif %}>B</option>
+                <option value="C" {% if q.correct_answer=='C' %}selected{% endif %}>C</option>
+                <option value="D" {% if q.correct_answer=='D' %}selected{% endif %}>D</option>
+            </select>
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">{{ t('teacher_save_quiz') }}</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

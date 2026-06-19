@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('verify_title') }} — PolyStudy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="verify-page">
+    <div class="bg-gradient"></div>
+    <div class="verify-topbar">
+        <div class="lang-switch">
+            <a href="{{ url_for('set_language', lang='kk') }}" class="lang-btn {% if lang == 'kk' %}active{% endif %}">KZ</a>
+            <a href="{{ url_for('set_language', lang='ru') }}" class="lang-btn {% if lang == 'ru' %}active{% endif %}">RU</a>
+        </div>
+    </div>
+    <div class="verify-card glass animate-in">
+        {% if valid %}
+        <div class="verify-valid">{{ t('verify_valid') }}</div>
+        <p><strong>{{ t('verify_student') }}</strong> {{ student.full_name }}</p>
+        <p>{{ t('verify_course') }} {{ course.title }}</p>
+        <p>{{ t('verify_teacher') }} {{ teacher.full_name }}</p>
+        <p>{{ t('verify_score') }} {{ cert.score_percent }}%</p>
+        <p>{{ t('verify_number') }} {{ cert.certificate_code }}</p>
+        <p>{{ t('verify_date') }} {{ cert.issued_at.strftime('%d.%m.%Y') }}</p>
+        {% else %}
+        <div class="verify-invalid">{{ t('verify_invalid') }}</div>
+        {% endif %}
+        <a href="{{ url_for('index') }}" class="btn btn-outline">{{ t('back_home') }}</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('student_dashboard') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('student_dashboard') }}" class="nav-link active">{{ t('dashboard') }}</a>
+<a href="{{ url_for('student_courses') }}" class="nav-link">{{ t('courses') }}</a>
+<a href="{{ url_for('student_certificates') }}" class="nav-link">{{ t('certificates') }}</a>
+{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card glass neon-cyan"><span>{{ certs_count }}</span><small>{{ t('certificates') }}</small></div>
+    <div class="stat-card glass neon-blue"><span>{{ recent_results|length }}</span><small>{{ t('stats_recent_quizzes') }}</small></div>
+    <div class="stat-card glass neon-purple"><span>{{ achievements|length }}</span><small>{{ t('stats_achievements') }}</small></div>
+</div>
+{% if in_progress %}
+<h3 class="section-title">{{ t('student_in_progress') }}</h3>
+{% for course, pct in in_progress %}
+<div class="progress-card glass">
+    <div class="progress-header"><span>{{ course.title }}</span><span>{{ pct }}%</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:{{ pct }}%"></div></div>
+    <a href="{{ url_for('student_course_view', course_id=course.id) }}" class="btn btn-sm btn-primary">{{ t('continue') }}</a>
+</div>
+{% endfor %}
+{% endif %}
+<h3 class="section-title">{{ t('student_achievements') }}</h3>
+<div class="achievements-grid">
+    {% for a in achievements %}
+    <div class="achievement glass">🏆 {{ a.title }}<small>{{ a.description }}</small></div>
+    {% else %}<p class="muted">{{ t('student_achievements_empty') }}</p>{% endfor %}
+</div>
+<h3 class="section-title">{{ t('student_recent_quizzes') }}</h3>
+<div class="table-wrap glass">
+    <table>
+        <thead><tr><th>{{ t('table_quiz') }}</th><th>{{ t('table_percent') }}</th><th>{{ t('status') }}</th></tr></thead>
+        <tbody>
+        {% for r in recent_results %}
+        <tr>
+            <td>{{ r.quiz.title if r.quiz else '—' }}</td>
+            <td>{{ r.percentage }}%</td>
+            <td>{% if r.passed %}<span class="badge-success">{{ t('passed') }}</span>{% else %}<span class="badge-danger">{{ t('failed') }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

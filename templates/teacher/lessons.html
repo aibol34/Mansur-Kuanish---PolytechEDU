@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('lessons') }} — {{ course.title }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link active">{{ t('teacher_my_courses') }}</a>
+<a href="{{ url_for('teacher_create_course') }}" class="nav-link">{{ t('teacher_create_course') }}</a>
+<a href="{{ url_for('teacher_quiz_generator') }}" class="nav-link">{{ t('teacher_ai_quizzes') }}</a>
+<a href="{{ url_for('teacher_students_results') }}" class="nav-link">{{ t('teacher_results') }}</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('teacher_edit_course', course_id=course.id) }}" class="back-link">{{ t('teacher_back_course') }}</a>
+        <h2 class="page-heading">{{ course.title }}</h2>
+        <p class="page-sub muted">{{ t('teacher_lessons_quizzes') }}</p>
+    </div>
+    <form action="{{ url_for('teacher_delete_course', course_id=course.id) }}" method="post" class="inline-form"
+          onsubmit="return confirm('{{ t('confirm_delete_course', title=course.title)|e }}')">
+        <button type="submit" class="btn btn-sm btn-danger-outline">{{ t('teacher_delete_course_btn') }}</button>
+    </form>
+</div>
+
+<div class="two-col">
+    <div class="form-card glass">
+        <h3>{{ t('teacher_add_lesson') }}</h3>
+        <form method="post" enctype="multipart/form-data" class="form">
+            <label>{{ t('title') }}</label>
+            <input type="text" name="title" required>
+            <label>{{ t('form_short_desc') }}</label>
+            <input type="text" name="description" placeholder="{{ t('form_lesson_about') }}">
+            <label>{{ t('form_lecture_text') }}</label>
+            <textarea name="content" rows="6"></textarea>
+            <label>{{ t('form_youtube') }}</label>
+            <input type="url" name="youtube_url" placeholder="https://youtube.com/watch?v=...">
+            <label>{{ t('form_video_desc') }}</label>
+            <textarea name="video_description" rows="3"></textarea>
+            <label>{{ t('form_pdf') }}</label>
+            <input type="file" name="pdf_file" accept=".pdf">
+            <label>{{ t('form_video_mp4') }}</label>
+            <input type="file" name="video_file" accept="video/*">
+            <button type="submit" class="btn btn-primary">{{ t('teacher_add_lesson') }}</button>
+        </form>
+    </div>
+    <div class="lessons-panel glass">
+        <h3>{{ t('teacher_lessons_title', count=lessons|length) }}</h3>
+        {% for lesson in lessons %}
+        <div class="lesson-item glass">
+            <div>
+                <strong>{{ loop.index }}. {{ lesson.title }}</strong>
+                <div class="lesson-tags">
+                    {% if lesson.youtube_url %}<span class="tag">YouTube</span>{% endif %}
+                    {% if lesson.pdf_file %}<span class="tag">PDF</span>{% endif %}
+                    {% if lesson.video_file %}<span class="tag">Video</span>{% endif %}
+                </div>
+            </div>
+            <form action="{{ url_for('teacher_delete_lesson', lesson_id=lesson.id) }}" method="post" class="inline-form" onsubmit="return confirm('{{ t('confirm_delete_lesson')|e }}')">
+                <button type="submit" class="btn btn-sm btn-danger">{{ t('delete') }}</button>
+            </form>
+        </div>
+        {% else %}
+        <p class="muted">{{ t('teacher_no_lessons') }}</p>
+        {% endfor %}
+
+        <hr>
+        <h3>{{ t('teacher_quizzes_title', count=quizzes|length) }}</h3>
+        <form action="{{ url_for('teacher_create_quiz', course_id=course.id) }}" method="post" class="form inline-quiz-form">
+            <input type="text" name="title" placeholder="{{ t('form_quiz_title') }}" required>
+            <input type="number" name="passing_score" value="70" min="1" max="100" title="{{ t('form_passing_score') }}">
+            <button type="submit" class="btn btn-sm btn-primary">{{ t('teacher_create_quiz') }}</button>
+        </form>
+        {% for quiz in quizzes %}
+        <div class="lesson-item glass">
+            <div>
+                <strong>{{ quiz.title }}</strong>
+                <p class="muted small">{{ t('quiz_meta', count=quiz.question_count, score=quiz.passing_score) }}</p>
+            </div>
+            <div class="course-manage-actions">
+                <a href="{{ url_for('teacher_quiz_edit', quiz_id=quiz.id) }}" class="btn btn-sm btn-outline">{{ t('edit') }}</a>
+                <form action="{{ url_for('teacher_delete_quiz', quiz_id=quiz.id) }}" method="post" class="inline-form" onsubmit="return confirm('{{ t('confirm_delete_quiz')|e }}')">
+                    <button type="submit" class="btn btn-sm btn-danger">{{ t('delete') }}</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <p class="muted small">{{ t('teacher_no_quizzes') }}</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

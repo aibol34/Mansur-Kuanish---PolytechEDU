@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block page_title %}{{ lesson.title }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('student_courses') }}" class="nav-link">{{ t('courses') }}</a>
+<a href="{{ url_for('student_course_view', course_id=course.id) }}" class="nav-link active">{{ course.title }}</a>
+{% endblock %}
+{% block content %}
+<div class="lesson-page">
+    <a href="{{ url_for('student_course_view', course_id=course.id) }}" class="back-link">← {{ course.title }}</a>
+
+    <header class="lesson-header glass animate-in">
+        <span class="tag">{{ t('lesson_n', order=lesson.lesson_order) }}</span>
+        <h1>{{ lesson.title }}</h1>
+        {% if lesson.description %}<p class="lesson-lead">{{ lesson.description }}</p>{% endif %}
+        <div class="lesson-meta">
+            <span>{{ t('lesson_progress_meta', completed=completed_count, total=total_count, percent=progress_pct) }}</span>
+            {% if is_course_complete %}<span class="status-badge status-complete">{{ t('course_complete') }}</span>{% endif %}
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:{{ progress_pct }}%"></div></div>
+    </header>
+
+    {% if lesson.content %}
+    <section class="lecture-block glass animate-in">
+        <h2>{{ t('lesson_lecture') }}</h2>
+        <div class="lecture-text">{{ lesson.content }}</div>
+    </section>
+    {% endif %}
+
+    {% if youtube_id %}
+    <section class="video-card glass animate-in">
+        <h2>{{ t('lesson_video') }}</h2>
+        <div class="video-wrap video-wrap-animated">
+            <iframe src="https://www.youtube.com/embed/{{ youtube_id }}" title="{{ lesson.title }}" allowfullscreen loading="lazy"></iframe>
+        </div>
+        {% if lesson.video_description %}
+        <p class="video-description">{{ lesson.video_description }}</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if lesson.video_file %}
+    <section class="video-card glass">
+        <video controls class="video-player"><source src="{{ url_for('static', filename=lesson.video_file) }}"></video>
+    </section>
+    {% endif %}
+
+    {% if lesson.pdf_file %}
+    <a href="{{ url_for('static', filename=lesson.pdf_file) }}" class="btn btn-outline" target="_blank">{{ t('lesson_open_pdf') }}</a>
+    {% endif %}
+
+    <div class="lesson-complete-bar glass">
+        <form action="{{ url_for('student_lesson_complete', lesson_id=lesson.id) }}" method="post" class="complete-form-inline">
+            <input type="hidden" name="next" value="{{ url_for('student_lesson_view', lesson_id=lesson.id) }}">
+            <label class="complete-check complete-check-lg {% if is_completed %}checked{% endif %}">
+                <input type="checkbox" {% if is_completed %}checked disabled{% endif %} onchange="if(this.checked && !this.disabled) this.closest('form').submit()">
+                <span class="checkmark"></span>
+                <span>{% if is_completed %}{{ t('lesson_done') }}{% else %}{{ t('lesson_mark_done') }}{% endif %}</span>
+            </label>
+        </form>
+    </div>
+
+    <div class="lesson-nav">
+        {% if prev_lesson %}<a href="{{ url_for('student_lesson_view', lesson_id=prev_lesson.id) }}" class="btn btn-ghost">{{ t('lesson_prev') }}</a>{% endif %}
+        {% if next_lesson %}<a href="{{ url_for('student_lesson_view', lesson_id=next_lesson.id) }}" class="btn btn-primary btn-animated">{{ t('lesson_next') }}</a>{% endif %}
+    </div>
+</div>
+{% endblock %}

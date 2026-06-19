@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('student_catalog') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('student_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('student_courses') }}" class="nav-link active">{{ t('courses') }}</a>
+<a href="{{ url_for('student_certificates') }}" class="nav-link">{{ t('certificates') }}</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-heading">{{ t('student_catalog') }}</h2>
+        <p class="page-sub muted">{{ t('student_catalog_sub') }}</p>
+    </div>
+</div>
+
+<form class="search-bar glass" method="get">
+    <div class="search-field">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" name="q" value="{{ q }}" placeholder="{{ t('student_search_placeholder') }}" class="search-input">
+    </div>
+    <select name="category" class="search-select">
+        <option value="">{{ t('student_all_categories') }}</option>
+        {% for cat in categories %}<option value="{{ cat }}" {% if category==cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary search-btn">{{ t('find') }}</button>
+</form>
+
+{% if courses %}
+<div class="course-grid">
+    {% for course in courses %}
+    <a href="{{ url_for('student_course_view', course_id=course.id) }}" class="course-card glass hover-lift">
+        {% if course.cover_image %}<img src="{{ course.cover_image|cover_url }}" alt="">{% else %}<div class="course-placeholder"><span>PS</span></div>{% endif %}
+        <div class="course-card-body">
+            <span class="tag">{{ course.category }}</span>
+            <h3>{{ course.title }}</h3>
+            <div class="progress-bar small"><div class="progress-fill" style="width:{{ progress_map[course.id] }}%"></div></div>
+            <small class="muted">{{ t('student_progress_pct', percent=progress_map[course.id]) }}</small>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state glass animate-in">
+    <div class="empty-state-icon">🔍</div>
+    <h3>{{ t('student_not_found') }}</h3>
+    <p class="muted">{{ t('student_not_found_text') }}</p>
+    <a href="{{ url_for('student_courses') }}" class="btn btn-outline">{{ t('student_reset_filters') }}</a>
+</div>
+{% endif %}
+{% endblock %}

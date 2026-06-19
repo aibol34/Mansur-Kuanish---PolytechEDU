@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('teacher_edit_course') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link active">{{ t('teacher_my_courses') }}</a>
+<a href="{{ url_for('teacher_create_course') }}" class="nav-link">{{ t('teacher_create_course') }}</a>
+<a href="{{ url_for('teacher_quiz_generator') }}" class="nav-link">{{ t('teacher_ai_quizzes') }}</a>
+<a href="{{ url_for('teacher_students_results') }}" class="nav-link">{{ t('teacher_results') }}</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-heading">{{ course.title }}</h2>
+        <p class="page-sub muted">{{ t('teacher_editing') }}</p>
+    </div>
+    <a href="{{ url_for('teacher_lessons', course_id=course.id) }}" class="btn btn-outline">{{ t('teacher_lessons_quizzes') }}</a>
+</div>
+
+<div class="edit-course-layout">
+    <div class="form-card glass edit-course-form">
+        {% if course.cover_image %}
+        <div class="course-cover-wrap">
+            <img class="course-cover-preview" src="{{ course.cover_image|cover_url }}" alt="">
+        </div>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" class="form">
+            <label>{{ t('title') }}</label>
+            <input type="text" name="title" value="{{ course.title }}" required>
+            <label>{{ t('description') }}</label>
+            <textarea name="description" rows="5">{{ course.description or '' }}</textarea>
+            <label>{{ t('category') }}</label>
+            <input type="text" name="category" value="{{ course.category }}">
+            <label>{{ t('new_cover') }}</label>
+            <input type="file" name="cover_image" accept="image/*">
+            <button type="submit" class="btn btn-primary">{{ t('save_changes') }}</button>
+        </form>
+    </div>
+
+    <aside class="danger-zone glass">
+        <h3>{{ t('teacher_danger_zone') }}</h3>
+        <p class="muted small">{{ t('teacher_danger_text') }}</p>
+        <form action="{{ url_for('teacher_delete_course', course_id=course.id) }}" method="post"
+              onsubmit="return confirm('{{ t('confirm_delete_course', title=course.title)|e }}')">
+            <button type="submit" class="btn btn-danger btn-block">{{ t('teacher_delete_course_btn') }}</button>
+        </form>
+    </aside>
+</div>
+{% endblock %}

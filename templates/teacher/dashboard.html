@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('teacher_dashboard') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link active">{{ t('dashboard') }}</a>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link">{{ t('teacher_my_courses') }}</a>
+<a href="{{ url_for('teacher_create_course') }}" class="nav-link">{{ t('teacher_create_course') }}</a>
+<a href="{{ url_for('teacher_quiz_generator') }}" class="nav-link">{{ t('teacher_ai_quizzes') }}</a>
+<a href="{{ url_for('teacher_students_results') }}" class="nav-link">{{ t('teacher_results') }}</a>
+{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card glass neon-cyan"><span>{{ courses|length }}</span><small>{{ t('stats_my_courses') }}</small></div>
+    <div class="stat-card glass neon-blue"><span>{{ students_count }}</span><small>{{ t('students') }}</small></div>
+    <div class="stat-card glass neon-purple"><span>{{ certs_count }}</span><small>{{ t('stats_certs_issued') }}</small></div>
+</div>
+<h2 class="section-title">{{ t('teacher_my_courses') }}</h2>
+<div class="course-grid">
+    {% for course in courses[:6] %}
+    <a href="{{ url_for('teacher_edit_course', course_id=course.id) }}" class="course-card glass hover-lift">
+        {% if course.cover_image %}<img src="{{ course.cover_image|cover_url }}" alt="">{% else %}<div class="course-placeholder"></div>{% endif %}
+        <div class="course-card-body"><h3>{{ course.title }}</h3><span class="tag">{{ course.category }}</span></div>
+    </a>
+    {% else %}
+    <p class="muted">{{ t('teacher_create_first') }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

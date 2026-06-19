@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block page_title %}{{ t('teacher_create_course') }}{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('teacher_dashboard') }}" class="nav-link">{{ t('dashboard') }}</a>
+<a href="{{ url_for('teacher_courses') }}" class="nav-link">{{ t('teacher_my_courses') }}</a>
+<a href="{{ url_for('teacher_create_course') }}" class="nav-link active">{{ t('teacher_create_course') }}</a>
+<a href="{{ url_for('teacher_quiz_generator') }}" class="nav-link">{{ t('teacher_ai_quizzes') }}</a>
+<a href="{{ url_for('teacher_students_results') }}" class="nav-link">{{ t('teacher_results') }}</a>
+{% endblock %}
+{% block content %}
+<div class="form-card glass">
+    <form method="post" enctype="multipart/form-data" class="form">
+        <label>{{ t('title') }}</label>
+        <input type="text" name="title" required>
+        <label>{{ t('description') }}</label>
+        <textarea name="description" rows="5"></textarea>
+        <label>{{ t('category') }}</label>
+        <input type="text" name="category" list="cats" value="{{ t('category_general') }}">
+        <datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+        <label>{{ t('cover') }}</label>
+        <input type="file" name="cover_image" accept="image/*">
+        <button type="submit" class="btn btn-primary">{{ t('create') }}</button>
+    </form>
+</div>
+{% endblock %}
